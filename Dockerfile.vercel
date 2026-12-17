@@ -1,0 +1,68 @@
+
+FROM php:7.4.30-apache-bullseye
+
+# Install system libraries
+RUN apt-get update && apt-get install -y \
+    git \
+    unzip \
+    libcurl4-openssl-dev \
+    libzip-dev \
+    libpng-dev \
+    libjpeg62-turbo-dev \
+    libfreetype6-dev \
+    libxml2-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install -j$(nproc) \
+    curl \
+    pdo_mysql \
+    mysqli \
+    mbstring \
+    bcmath \
+    exif \
+    gd \
+    zip \
+    opcache \
+    dom \
+    fileinfo \
+    xml \
+    xmlwriter \
+    && rm -rf /var/lib/apt/lists/*
+
+# Enable Apache rewrite
+RUN a2enmod rewrite && \
+    echo '<Directory /var/www/html/public>\n\
+    AllowOverride All\n\
+    Require all granted\n\
+    </Directory>' >> /etc/apache2/apache2.conf
+
+# Configure Laravel public directory
+ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
+
+RUN sed -ri "s!/var/www/html!${APACHE_DOCUMENT_ROOT}!g" \
+    /etc/apache2/sites-available/*.conf \
+    /etc/apache2/apache2.conf
+
+WORKDIR /var/www/html
+
+# Install Composer 2.2
+COPY --from=composer:2.2 /usr/bin/composer /usr/bin/composer
+
+# Copy application
+COPY . .
+
+# Install production dependencies
+RUN composer install \
+    --no-dev \
+    --no-interaction \
+    --prefer-dist \
+    --optimize-autoloader
+
+# Verify PHP platform requirements
+RUN composer check-platform-reqs --no-dev
+
+# Set Laravel permissions
+RUN chown -R www-data:www-data storage bootstrap/cache
+
+EXPOSE 80
+
+CMD ["apache2-foreground"]

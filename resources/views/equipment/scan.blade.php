@@ -50,6 +50,19 @@
                     </div>
                 </div>
                 <div id="qr-reader" style="width: 100%; border-radius: 6px; overflow: hidden;"></div>
+
+                <hr>
+
+                <div class="form-group mb-0">
+                    <label for="qr-file-input"><i class="fas fa-upload mr-1"></i> Upload QR Code Image</label>
+                    <div class="custom-file">
+                        <input type="file" class="custom-file-input" id="qr-file-input" accept="image/*">
+                        <label class="custom-file-label" for="qr-file-input">Choose QR image...</label>
+                    </div>
+                    <small class="form-text text-muted">
+                        Upload a screenshot or photo of a QR code to view its equipment details.
+                    </small>
+                </div>
             </div>
         </div>
 
@@ -368,6 +381,26 @@
                 $('#btn-stop-camera').addClass('d-none');
             });
         }
+    });
+
+    $('#qr-file-input').on('change', function (e) {
+        var file = e.target.files[0];
+        if (!file) return;
+
+        $(this).next('.custom-file-label').text(file.name);
+
+        if (!html5QrCode) {
+            html5QrCode = new Html5Qrcode("qr-reader");
+        }
+
+        html5QrCode.scanFile(file, false)
+            .then(function (decodedText) {
+                $barcodeInput.val(decodedText);
+                lookupBarcode(decodedText);
+            })
+            .catch(function (err) {
+                alert("Could not read a QR code from this image. Please try a clearer image.");
+            });
     });
 })();
 </script>

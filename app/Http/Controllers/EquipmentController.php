@@ -80,7 +80,7 @@ class EquipmentController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'barcode' => 'required|string|max:255|unique:equipment,barcode',
+            'barcode' => 'nullable|string|max:255|unique:equipment,barcode',
             'name' => 'required|string|max:255',
             'category' => 'required|string|max:100',
             'serial_number' => 'nullable|string|max:255',
@@ -90,11 +90,18 @@ class EquipmentController extends Controller
             'acquired_at' => 'nullable|date',
         ]);
 
+        if (empty($validated['barcode'])) {
+            do {
+                $code = 'MUN-' . date('Y') . '-' . str_pad((string) mt_rand(1, 9999), 4, '0', STR_PAD_LEFT);
+            } while (Equipment::where('barcode', $code)->exists());
+            $validated['barcode'] = $code;
+        }
+
         $validated['is_broken'] = $request->boolean('is_broken');
 
         Equipment::create($validated);
 
-        return redirect()->back()->with('success', 'Equipment "' . $validated['name'] . '" registered successfully.');
+        return redirect()->back()->with('success', 'Equipment "' . $validated['name'] . '" registered with QR Code ' . $validated['barcode'] . '.');
     }
 
     public function update(Request $request, Equipment $equipment)

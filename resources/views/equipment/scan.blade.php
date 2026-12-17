@@ -1,7 +1,7 @@
 @extends('layouts.adminlte')
 
-@section('title', 'Scan Barcode / QR')
-@section('page-title', 'Scan Barcode / QR Code')
+@section('title', 'Scan QR Code')
+@section('page-title', 'Scan QR Code')
 
 @section('breadcrumb')
     <li class="breadcrumb-item"><a href="{{ route('equipment.index') }}">Equipment</a></li>
@@ -14,11 +14,11 @@
     <div class="col-lg-5">
         <div class="card card-primary card-outline">
             <div class="card-header">
-                <h3 class="card-title"><i class="fas fa-qrcode mr-1"></i> Barcode / QR Scanner</h3>
+                <h3 class="card-title"><i class="fas fa-qrcode mr-1"></i> QR Code Scanner</h3>
             </div>
             <div class="card-body">
                 <div class="form-group">
-                    <label for="barcode-input">Scan with USB Scanner or Type Barcode</label>
+                    <label for="barcode-input">Enter or Scan QR Code</label>
                     <div class="input-group">
                         <input type="text"
                                id="barcode-input"
@@ -32,7 +32,7 @@
                         </div>
                     </div>
                     <small class="form-text text-muted">
-                        USB barcode scanners automatically type the code and press Enter.
+                        Scan with camera below or type/paste a QR code and press Enter.
                     </small>
                 </div>
 
@@ -82,9 +82,9 @@
     <div class="col-lg-7">
         <div id="scan-placeholder" class="card card-outline card-info">
             <div class="card-body text-center py-5 text-muted">
-                <i class="fas fa-barcode fa-4x mb-3 text-info"></i>
+                <i class="fas fa-qrcode fa-4x mb-3 text-info"></i>
                 <h4>Ready to Scan</h4>
-                <p class="mb-0">Scan a municipal property barcode or QR code on the left to register new equipment or update an existing item's employee assignment and Working/Broken status.</p>
+                <p class="mb-0">Scan a municipal property QR code on the left to view equipment details, update its employee assignment, or toggle its Working/Broken status.</p>
             </div>
         </div>
 
@@ -101,6 +101,18 @@
                 @method('PUT')
                 <input type="hidden" name="barcode" id="existing-barcode">
                 <div class="card-body">
+                    <div class="callout callout-info mb-3">
+                        <h5 class="mb-1" id="detail-name"></h5>
+                        <p class="mb-1">
+                            <strong>QR Code:</strong> <code id="detail-barcode"></code> &nbsp;|&nbsp;
+                            <strong>Category:</strong> <span id="detail-category"></span> &nbsp;|&nbsp;
+                            <strong>Serial #:</strong> <span id="detail-serial"></span>
+                        </p>
+                        <p class="mb-0">
+                            <strong>Assigned To:</strong> <span id="detail-employee"></span> &nbsp;|&nbsp;
+                            <strong>Status:</strong> <span id="detail-status-badge" class="badge"></span>
+                        </p>
+                    </div>
                     <div class="row">
                         <div class="col-md-6 form-group">
                             <label>Equipment Name</label>
@@ -169,9 +181,21 @@
             <form action="{{ route('equipment.store') }}" method="POST">
                 @csrf
                 <div class="card-body">
+                    <div class="callout callout-info mb-3">
+                        <h5 class="mb-1" id="detail-name"></h5>
+                        <p class="mb-1">
+                            <strong>QR Code:</strong> <code id="detail-barcode"></code> &nbsp;|&nbsp;
+                            <strong>Category:</strong> <span id="detail-category"></span> &nbsp;|&nbsp;
+                            <strong>Serial #:</strong> <span id="detail-serial"></span>
+                        </p>
+                        <p class="mb-0">
+                            <strong>Assigned To:</strong> <span id="detail-employee"></span> &nbsp;|&nbsp;
+                            <strong>Status:</strong> <span id="detail-status-badge" class="badge"></span>
+                        </p>
+                    </div>
                     <div class="row">
                         <div class="col-md-6 form-group">
-                            <label>Scanned Barcode / QR</label>
+                            <label>Scanned QR Code</label>
                             <input type="text" name="barcode" id="new-barcode" class="form-control" required readonly>
                         </div>
                         <div class="col-md-6 form-group">
@@ -283,6 +307,18 @@
                 $('#existing-notes').val(eq.notes || '');
                 $('#existing-is-broken').prop('checked', !!eq.is_broken);
                 syncFormSlider($('#existing-is-broken'), $('#existing-status-label'));
+
+                // Populate Equipment Details summary
+                $('#detail-name').text(eq.name);
+                $('#detail-barcode').text(eq.barcode);
+                $('#detail-category').text(eq.category);
+                $('#detail-serial').text(eq.serial_number || 'N/A');
+                $('#detail-employee').text(eq.employee ? (eq.employee.name + ' (' + eq.employee.department + ')') : 'Unassigned');
+                if (eq.is_broken) {
+                    $('#detail-status-badge').removeClass('badge-success').addClass('badge-danger').text('Broken');
+                } else {
+                    $('#detail-status-badge').removeClass('badge-danger').addClass('badge-success').text('Working');
+                }
             } else {
                 $('#existing-equipment-card').addClass('d-none');
                 $('#new-equipment-card').removeClass('d-none');

@@ -85,7 +85,7 @@
             </li>
             <li class="nav-item d-none d-sm-inline-block">
                 <a href="{{ route('equipment.scan') }}" class="nav-link text-primary font-weight-bold">
-                    <i class="fas fa-qrcode mr-1"></i> Scan Barcode / QR
+                    <i class="fas fa-qrcode mr-1"></i> Scan QR Code
                 </a>
             </li>
         </ul>
@@ -136,7 +136,7 @@
                     <li class="nav-item">
                         <a href="{{ route('equipment.scan') }}" class="nav-link {{ request()->routeIs('equipment.scan') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-qrcode"></i>
-                            <p>Scan Barcode / QR</p>
+                            <p>Scan QR Code</p>
                         </a>
                     </li>
                     <li class="nav-item">

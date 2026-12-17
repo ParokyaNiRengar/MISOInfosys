@@ -98,7 +98,7 @@
                 <h3 class="card-title"><i class="fas fa-laptop mr-1"></i> Recent Municipal Equipment</h3>
                 <div class="card-tools">
                     <a href="{{ route('equipment.scan') }}" class="btn btn-sm btn-primary">
-                        <i class="fas fa-qrcode mr-1"></i> Scan Barcode / QR
+                        <i class="fas fa-qrcode mr-1"></i> Scan QR Code
                     </a>
                 </div>
             </div>
@@ -106,7 +106,7 @@
                 <table class="table table-hover text-nowrap">
                     <thead>
                         <tr>
-                            <th>Barcode</th>
+                            <th>QR Code</th>
                             <th>Equipment</th>
                             <th>Assigned Employee</th>
                             <th>Working / Broken</th>

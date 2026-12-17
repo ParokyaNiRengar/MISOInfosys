@@ -13,7 +13,7 @@
         <div class="d-flex flex-wrap justify-content-between align-items-center">
             <form method="GET" action="{{ route('equipment.index') }}" class="form-inline mb-2 mb-md-0">
                 <div class="input-group input-group-sm mr-2">
-                    <input type="text" name="search" class="form-control" placeholder="Search barcode, name, employee..." value="{{ request('search') }}">
+                    <input type="text" name="search" class="form-control" placeholder="Search QR code, name, employee..." value="{{ request('search') }}">
                     <div class="input-group-append">
                         <button type="submit" class="btn btn-default"><i class="fas fa-search"></i></button>
                     </div>
@@ -36,7 +36,7 @@
 
             <div>
                 <a href="{{ route('equipment.scan') }}" class="btn btn-sm btn-info mr-1">
-                    <i class="fas fa-qrcode mr-1"></i> Scan Barcode/QR
+                    <i class="fas fa-qrcode mr-1"></i> Scan QR Code
                 </a>
                 <button type="button" class="btn btn-sm btn-primary" data-toggle="modal" data-target="#addEquipmentModal">
                     <i class="fas fa-plus mr-1"></i> Add Equipment
@@ -49,7 +49,7 @@
         <table class="table table-hover text-nowrap">
             <thead>
                 <tr>
-                    <th>Barcode</th>
+                    <th>QR Code</th>
                     <th>Equipment</th>
                     <th>Serial #</th>
                     <th>Assigned Employee</th>
@@ -60,7 +60,16 @@
             <tbody>
                 @forelse($equipment as $item)
                 <tr>
-                    <td><code>{{ $item->barcode }}</code></td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="qr-thumb mr-2"
+                                 data-code="{{ $item->barcode }}"
+                                 data-name="{{ $item->name }}"
+                                 style="cursor:pointer;"
+                                 title="Click to enlarge QR Code"></div>
+                            <code>{{ $item->barcode }}</code>
+                        </div>
+                    </td>
                     <td>
                         <strong>{{ $item->name }}</strong><br>
                         <small class="text-muted">{{ $item->category }}</small>
@@ -125,8 +134,8 @@
             </div>
             <div class="modal-body">
                 <div class="form-group">
-                    <label>Barcode / QR Code</label>
-                    <input type="text" name="barcode" class="form-control" placeholder="e.g. MUN-2026-0007" required>
+                    <label>QR Code <small class="text-muted">(leave blank to auto-generate)</small></label>
+                    <input type="text" name="barcode" class="form-control" placeholder="Auto-generated if left blank">
                 </div>
                 <div class="form-group">
                     <label>Equipment Name</label>
@@ -182,5 +191,53 @@
         </form>
     </div>
 </div>
+
+<!-- QR Code Preview Modal -->
+<div class="modal fade" id="qrPreviewModal" tabindex="-1">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content text-center">
+            <div class="modal-header">
+                <h5 class="modal-title" id="qrModalTitle">Equipment QR Code</h5>
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+            </div>
+            <div class="modal-body d-flex flex-column align-items-center">
+                <div id="qrModalCanvas" class="mb-2"></div>
+                <code id="qrModalCode" class="h6"></code>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
+
+@push('scripts')
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+$(function () {
+    $('.qr-thumb').each(function () {
+        var code = $(this).data('code');
+        new QRCode(this, {
+            text: String(code),
+            width: 44,
+            height: 44,
+            correctLevel: QRCode.CorrectLevel.M
+        });
+    });
+
+    $(document).on('click', '.qr-thumb', function () {
+        var code = String($(this).data('code'));
+        var name = $(this).data('name');
+        $('#qrModalTitle').text(name);
+        $('#qrModalCode').text(code);
+        $('#qrModalCanvas').empty();
+        new QRCode(document.getElementById('qrModalCanvas'), {
+            text: code,
+            width: 200,
+            height: 200,
+            correctLevel: QRCode.CorrectLevel.H
+        });
+        $('#qrPreviewModal').modal('show');
+    });
+});
+</script>
+@endpush
 

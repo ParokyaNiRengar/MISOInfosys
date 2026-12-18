@@ -597,6 +597,10 @@ $(function () {
         syncEditStatusBadge();
         $('#editEquipmentModal').modal('show');
     });
+
+    if (new URLSearchParams(window.location.search).get('register') === '1') {
+        $('#addEquipmentModal').modal('show');
+    }
 });
 </script>
 @endpush

@@ -215,6 +215,7 @@
                         </button>
                     </div>
                 </div>
+                <div id="camera-error-alert" class="alert alert-danger d-none py-2 mb-2 small" role="alert"></div>
                 <div id="qr-reader" style="width: 100%; border-radius: 6px; overflow: hidden;"></div>
 
                 <hr>
@@ -376,9 +377,14 @@
             <form action="{{ route('equipment.store') }}" method="POST">
                 @csrf
                 <div class="card-body">
-                    <div class="alert alert-warning mb-3">
-                        <i class="fas fa-info-circle mr-1"></i>
-                        This property tag is not yet registered. Complete the details below to add it to the municipal registry.
+                    <div class="alert alert-danger mb-3">
+                        <i class="fas fa-exclamation-triangle mr-1"></i>
+                        <strong>Not Found in Database:</strong>
+                        The scanned QR / barcode (<code id="not-found-code" class="text-white font-weight-bold"></code>) is not registered in our equipment database.
+                        If this is a new municipal asset, register it in
+                        <a href="{{ route('equipment.index', ['register' => 1]) }}" class="text-white font-weight-bold" style="text-decoration: underline;">
+                            Equipment Inventory
+                        </a>.
                     </div>
 
                     <div class="row">
@@ -512,6 +518,7 @@
                 } else {
                     $('#existing-equipment-card').addClass('d-none');
                     $('#new-equipment-card').removeClass('d-none');
+                    $('#not-found-code').text(res.barcode);
                     $('#new-barcode').val(res.barcode);
                     $('#new-is-broken').prop('checked', false);
                     syncFormSlider($('#new-is-broken'), $('#new-status-label'));
@@ -536,31 +543,49 @@
             }
         });
 
+        function showCameraError(err) {
+            var msg = String(err || 'Unknown camera error');
+            var help = '';
+            if (msg.indexOf('NotAllowedError') !== -1 || msg.indexOf('Permission') !== -1) {
+                help = ' Please allow Camera access in your browser address bar and Windows Privacy settings, or use "Upload QR Code Image" below.';
+            }
+            $('#camera-error-alert')
+                .html('<strong>Unable to start camera:</strong> ' + $('<div>').text(msg).html() + help)
+                .removeClass('d-none');
+            $('#btn-start-camera').removeClass('d-none');
+            $('#btn-stop-camera').addClass('d-none');
+        }
+
         $('#btn-start-camera').on('click', function() {
             if (!html5QrCode) {
                 html5QrCode = new Html5Qrcode("qr-reader");
             }
+            $('#camera-error-alert').addClass('d-none').empty();
             $('#btn-start-camera').addClass('d-none');
             $('#btn-stop-camera').removeClass('d-none');
 
-            html5QrCode.start({
-                    facingMode: "environment"
-                }, {
-                    fps: 10,
-                    qrbox: {
-                        width: 240,
-                        height: 160
-                    }
-                },
-                function(decodedText) {
-                    $barcodeInput.val(decodedText);
-                    lookupBarcode(decodedText);
+            var scanConfig = {
+                fps: 10,
+                aspectRatio: 1.0,
+                qrbox: {
+                    width: 220,
+                    height: 220
                 }
-            ).catch(function(err) {
-                alert("Unable to start camera: " + err);
-                $('#btn-start-camera').removeClass('d-none');
-                $('#btn-stop-camera').addClass('d-none');
-            });
+            };
+            var onSuccess = function(decodedText) {
+                $barcodeInput.val(decodedText);
+                lookupBarcode(decodedText);
+            };
+
+            html5QrCode.start({ facingMode: "environment" }, scanConfig, onSuccess)
+                .catch(function(err) {
+                    Html5Qrcode.getCameras().then(function(cameras) {
+                        if (cameras && cameras.length > 0) {
+                            return html5QrCode.start(cameras[0].id, scanConfig, onSuccess);
+                        }
+                        throw err;
+                    }).catch(showCameraError);
+                });
         });
 
         $('#btn-stop-camera').on('click', function() {

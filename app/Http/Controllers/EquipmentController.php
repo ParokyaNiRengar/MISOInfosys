@@ -46,6 +46,58 @@ class EquipmentController extends Controller
         return view('equipment.index', compact('equipment', 'employees', 'departments'));
     }
 
+    public function publicTag(string $barcode)
+    {
+        $equipment = Equipment::with('employee')
+            ->where('barcode', $barcode)
+            ->firstOrFail();
+
+        return view('equipment.tag', compact('equipment'));
+    }
+
+    public function qrStickers(Request $request)
+    {
+        $query = Equipment::with('employee');
+
+        if ($request->filled('ids')) {
+            $ids = array_filter(array_map('intval', explode(',', (string) $request->input('ids'))));
+            if (!empty($ids)) {
+                $query->whereIn('id', $ids);
+            }
+        } else {
+            if ($request->filled('search')) {
+                $search = $request->input('search');
+                $query->where(function ($q) use ($search) {
+                    $q->where('barcode', 'like', "%{$search}%")
+                        ->orWhere('name', 'like', "%{$search}%")
+                        ->orWhere('serial_number', 'like', "%{$search}%")
+                        ->orWhere('category', 'like', "%{$search}%")
+                        ->orWhereHas('employee', function ($eq) use ($search) {
+                            $eq->where('name', 'like', "%{$search}%")
+                                ->orWhere('employee_code', 'like', "%{$search}%");
+                        });
+                });
+            }
+
+            if ($request->input('status') === 'working') {
+                $query->where('is_broken', false);
+            } elseif ($request->input('status') === 'broken') {
+                $query->where('is_broken', true);
+            }
+
+            if ($request->filled('department')) {
+                $dept = $request->input('department');
+                $query->whereHas('employee', function ($eq) use ($dept) {
+                    $eq->where('department', $dept);
+                });
+            }
+        }
+
+        $equipment = $query->orderBy('name')->get();
+
+        return view('equipment.qr_stickers', compact('equipment'));
+    }
+
     public function scan()
     {
         $employees = Employee::orderBy('name')->get();
@@ -56,13 +108,26 @@ class EquipmentController extends Controller
 
     public function lookupByBarcode(Request $request)
     {
-        $barcode = trim((string) $request->query('barcode', ''));
+        $raw = trim((string) $request->query('barcode', ''));
 
-        if ($barcode === '') {
+        if ($raw === '') {
             return response()->json(['found' => false, 'message' => 'Barcode is required.'], 422);
         }
 
+        $barcode = $raw;
+        if (filter_var($raw, FILTER_VALIDATE_URL)) {
+            $path = trim((string) parse_url($raw, PHP_URL_PATH), '/');
+            $segments = explode('/', $path);
+            if (!empty($segments)) {
+                $barcode = urldecode(end($segments));
+            }
+        }
+
         $equipment = Equipment::with('employee')->where('barcode', $barcode)->first();
+
+        if (!$equipment && $barcode !== $raw) {
+            $equipment = Equipment::with('employee')->where('barcode', $raw)->first();
+        }
 
         if (!$equipment) {
             return response()->json([

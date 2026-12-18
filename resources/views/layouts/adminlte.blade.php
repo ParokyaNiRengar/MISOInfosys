@@ -68,6 +68,83 @@
             font-weight: 600;
             text-align: center;
         }
+
+        /* Civic Government Shell */
+        .main-sidebar.scl-sidebar {
+            background: linear-gradient(180deg, #071f4a 0%, #0b2e6b 100%) !important;
+        }
+
+        .scl-sidebar .brand-link {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+            background-color: rgba(7, 31, 74, 0.65);
+        }
+
+        .scl-brand-seal {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 2px solid #f59e0b;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 0.6rem;
+            flex-shrink: 0;
+        }
+
+        .scl-brand-seal img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .scl-sidebar .user-panel {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .scl-sidebar .nav-header {
+            color: #94a3b8;
+            font-size: 0.68rem;
+            letter-spacing: 0.08em;
+            font-weight: 700;
+            padding: 0.65rem 1rem 0.35rem;
+        }
+
+        .scl-sidebar .nav-pills .nav-link {
+            color: #e2e8f0;
+            border-radius: 6px;
+            margin-bottom: 3px;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .scl-sidebar .nav-pills .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+
+        .scl-sidebar .nav-pills .nav-link.active {
+            background-color: #14539a !important;
+            border-left: 3px solid #f59e0b;
+            color: #ffffff !important;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(7, 31, 74, 0.35);
+        }
+
+        .main-header.navbar {
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .content-wrapper {
+            background-color: #f4f6f9;
+        }
+
+        .main-footer {
+            border-top: 1px solid #e2e8f0;
+            font-size: 0.85rem;
+            color: #64748b;
+        }
     </style>
     @stack('styles')
 </head>
@@ -81,10 +158,13 @@
                 <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
             </li>
             <li class="nav-item d-none d-sm-inline-block">
+                <a href="{{ route('landing') }}" class="nav-link"><i class="fas fa-home mr-1 text-muted"></i> Portal Home</a>
+            </li>
+            <li class="nav-item d-none d-sm-inline-block">
                 <a href="{{ route('dashboard') }}" class="nav-link">Dashboard</a>
             </li>
             <li class="nav-item d-none d-sm-inline-block">
-                <a href="{{ route('equipment.scan') }}" class="nav-link text-primary font-weight-bold">
+                <a href="{{ route('equipment.scan') }}" class="nav-link font-weight-bold" style="color: #0b2e6b;">
                     <i class="fas fa-qrcode mr-1"></i> Scan QR Code
                 </a>
             </li>
@@ -105,28 +185,30 @@
     </nav>
 
     <!-- Main Sidebar Container -->
-    <aside class="main-sidebar sidebar-dark-primary elevation-4">
-        <a href="{{ route('dashboard') }}" class="brand-link">
-            <span class="brand-image img-circle elevation-3 bg-primary d-inline-flex align-items-center justify-content-center" style="width:33px;height:33px;">
-                <i class="fas fa-landmark text-white"></i>
+    <aside class="main-sidebar sidebar-dark-primary scl-sidebar elevation-4">
+        <a href="{{ route('landing') }}" class="brand-link d-flex align-items-center">
+            <span class="scl-brand-seal">
+                <img src="{{ asset('images/santa-cruz-seal.jpg') }}" alt="Municipality of Santa Cruz Seal">
             </span>
-            <span class="brand-text font-weight-light">Municipal Property</span>
+            <span class="brand-text font-weight-bold text-white" style="font-size: 1rem;">Municipal Property</span>
         </a>
 
         <div class="sidebar">
-            <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+            <div class="user-panel mt-3 pb-3 mb-2 d-flex align-items-center">
                 <div class="image">
-                    <span class="img-circle elevation-2 bg-secondary d-inline-flex align-items-center justify-content-center" style="width:34px;height:34px;">
-                        <i class="fas fa-user-shield text-white"></i>
+                    <span class="img-circle elevation-2 d-inline-flex align-items-center justify-content-center" style="width:36px;height:36px;background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.22);">
+                        <i class="fas fa-user-shield text-warning"></i>
                     </span>
                 </div>
                 <div class="info">
-                    <a href="#" class="d-block">Property Custodian</a>
+                    <a href="{{ route('dashboard') }}" class="d-block font-weight-semibold text-white">Property Custodian</a>
+                    <small class="d-block" style="color:#cbd5e1;font-size:0.72rem;">MISO &bull; Santa Cruz, Laguna</small>
                 </div>
             </div>
 
-            <nav class="mt-2">
+            <nav class="mt-1">
                 <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu">
+                    <li class="nav-header">PORTAL NAVIGATION</li>
                     <li class="nav-item">
                         <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-tachometer-alt"></i>
@@ -149,6 +231,13 @@
                         <a href="{{ route('employees.index') }}" class="nav-link {{ request()->routeIs('employees.index') ? 'active' : '' }}">
                             <i class="nav-icon fas fa-users"></i>
                             <p>Employees</p>
+                        </a>
+                    </li>
+                    <li class="nav-header mt-2">PUBLIC PORTAL</li>
+                    <li class="nav-item">
+                        <a href="{{ route('landing') }}" class="nav-link">
+                            <i class="nav-icon fas fa-external-link-alt"></i>
+                            <p>Portal Landing Page</p>
                         </a>
                     </li>
                 </ul>
@@ -199,9 +288,9 @@
     </div>
 
     <footer class="main-footer">
-        <strong>Municipal Property Management System</strong>
+        <strong>Municipal Property Management System</strong> &mdash; Municipality of Santa Cruz, Laguna
         <div class="float-right d-none d-sm-inline-block">
-            <b>AdminLTE</b> 3.2
+            <b>MISO</b> Asset Portal
         </div>
     </footer>
 </div>
@@ -238,7 +327,7 @@
                 } else {
                     $badge.removeClass('badge-danger').addClass('badge-success').text('Working');
                 }
-                if (window.location.pathname === '/' || window.location.pathname === '') {
+                if (window.location.pathname === '/dashboard' || window.location.pathname === '/' || window.location.pathname === '') {
                     window.location.reload();
                 }
             },
